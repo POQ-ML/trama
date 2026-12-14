@@ -1,3 +1,5 @@
-import AppFrame from '../../components/AppFrame';
 import DiscoveryWorkspace from '../../components/DiscoveryWorkspace';
-export default function Discoveries(): JSX.Element { return <AppFrame><p className="mb-6 text-sm text-muted">Diagnóstico avulso · <a className="source-link" href="/">Voltar aos projetos</a></p><DiscoveryWorkspace /></AppFrame>; }
+import TopBar from '../../components/TopBar';
+export default function Discoveries(): JSX.Element {
+  return <><TopBar crumbs={[{ label: 'Diagnóstico avulso' }]} /><div className="page-wide space-y-5"><DiscoveryWorkspace /></div></>;
+}

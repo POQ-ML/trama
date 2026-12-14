@@ -1,19 +1,28 @@
 "use client";
-import Link from 'next/link';
 import { useProjectResource } from '../lib/useProjectResource';
 import type { AcademicProjectDetail, ProjectSourceRead } from '../lib/projects';
 import { projectHref, sourceHref, type SourceScope } from '../lib/projectRoutes';
-import { sourceUrl } from '../lib/discovery';
 import DiscoveryWorkspace from './DiscoveryWorkspace';
+import TopBar from './TopBar';
 import { Button } from './ui/button';
+import { Notice } from './ui/notice';
+import { Skeleton } from './ui/skeleton';
 export default function ProjectSource({scope}:{scope:SourceScope}): JSX.Element {
   const parent=useProjectResource<AcademicProjectDetail>(projectHref(scope.projectId));
   const state=useProjectResource<ProjectSourceRead>(sourceHref(scope));
   const source=state.data;
   const error=state.error || parent.error;
-  return <div className="space-y-8"><nav aria-label="Caminho de navegação" className="flex flex-wrap gap-2 text-sm"><Link className="source-link" href="/">Projetos</Link><span aria-hidden="true">/</span><Link className="source-link" href={projectHref(scope.projectId)}>{parent.data?.name || 'Projeto acadêmico'}</Link><span aria-hidden="true">/</span><span>Fonte GitHub</span></nav>
-    {(state.loading || parent.loading) && <p role="status" className="notice">Carregando fonte e última análise…</p>}
-    {error && <div role="alert" className="notice"><p>{error}</p><Button className="mt-3" variant="outline" size="sm" disabled={state.loading || parent.loading} onClick={()=>{state.refresh();parent.refresh();}}>Tentar novamente</Button></div>}
-    {source && parent.data && !error && <><header><p className="eyebrow">Fonte vinculada · GitHub</p><h1 className="mt-3 break-words font-hand text-4xl sm:text-5xl">{source.label}</h1>{sourceUrl(source.repo_url) && <a className="source-link mt-4 inline-block break-all" href={sourceUrl(source.repo_url)} target="_blank" rel="noopener noreferrer">{source.repo_url} ↗</a>}<p className="mt-4 max-w-3xl text-sm text-muted">Diagnóstico deste repositório. Análises, monitoramento e avaliações podem ser compartilhados com outros projetos que usam a mesma fonte.</p></header><DiscoveryWorkspace key={`${scope.projectId}/${scope.sourceId}`} source={{scope,repoUrl:source.repo_url,initialRun:source.latest_run}}/></>}
-  </div>;
+  const ready=!!source && !!parent.data && !error;
+  return <>
+    <TopBar crumbs={[{label:'Projetos',href:'/'},{label:parent.data?.name || 'Projeto acadêmico',href:projectHref(scope.projectId)},{label:source?.label || 'Fonte GitHub',mono:!!source}]}/>
+    <div className="page-wide space-y-4">
+      {(state.loading || parent.loading) && !ready && !error && <div role="status" className="space-y-4">
+        <span className="sr-only">Carregando fonte e última análise…</span>
+        <div className="flex items-center gap-3"><Skeleton className="h-10 w-10 rounded-xl"/><div className="space-y-2"><Skeleton className="h-4 w-60"/><Skeleton className="h-3 w-80 max-w-full"/></div></div>
+        <Skeleton className="h-12 rounded-xl"/><Skeleton className="h-[460px] rounded-xl"/>
+      </div>}
+      {error && <Notice tone="error" role="alert" action={<Button size="xs" variant="secondary" disabled={state.loading || parent.loading} onClick={()=>{state.refresh();parent.refresh();}}>Tentar novamente</Button>}>{error}</Notice>}
+      {ready && <DiscoveryWorkspace key={`${scope.projectId}/${scope.sourceId}`} source={{scope,repoUrl:source.repo_url,initialRun:source.latest_run,label:source.label}}/>}
+    </div>
+  </>;
 }

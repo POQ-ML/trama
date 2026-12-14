@@ -3,24 +3,23 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex min-h-10 cursor-pointer items-center justify-center gap-1.5 rounded-md border border-foreground px-4 text-sm font-medium transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-full border text-[13px] font-medium leading-none transition-[background-color,border-color,color,box-shadow,opacity] duration-150 ease-out disabled:pointer-events-none disabled:opacity-45",
   {
     variants: {
       variant: {
-        default:
-          "bg-primary text-primary-foreground hover:bg-neutral-800",
-        outline:
-          "bg-card text-foreground shadow-solid-sm hover:bg-muted hover:translate-x-px hover:translate-y-px hover:shadow-[1px_1px_0_#0a0a0a]",
-        secondary:
-          "border-secondary bg-secondary text-foreground hover:bg-neutral-200",
-        ghost:
-          "border-transparent bg-transparent text-foreground hover:bg-muted",
+        default: "border-ink bg-ink text-on-ink shadow-pill hover:border-ink-2 hover:bg-ink-2",
+        secondary: "border-line bg-surface text-ink shadow-soft hover:border-line-strong hover:bg-subtle",
+        outline: "border-line bg-surface text-ink shadow-soft hover:border-line-strong hover:bg-subtle",
+        ghost: "border-transparent bg-transparent text-fg-2 hover:bg-subtle-2 hover:text-ink",
+        subtle: "border-transparent bg-subtle-2 text-ink hover:bg-line",
       },
       size: {
-        default: "h-10 px-4",
-        sm: "h-9 px-3 text-xs",
-        lg: "h-11 px-6",
-        icon: "h-10 w-10 p-0",
+        default: "h-9 px-4",
+        sm: "h-8 px-3 text-[12.5px]",
+        xs: "h-7 px-2.5 text-xs",
+        lg: "h-10 px-5",
+        icon: "h-8 w-8 p-0",
+        "icon-sm": "h-7 w-7 p-0",
       },
     },
     defaultVariants: {

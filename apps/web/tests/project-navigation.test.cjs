@@ -89,7 +89,9 @@ test('Add source action is general, with a labeled selector offering only GitHub
  resourceData(t,{id:'p',name:'Pesquisa',description:null,source_count:0,sources:[]});
  const AcademicProject=require(join(base,'components/AcademicProject.js')).default;
  const html=renderToStaticMarkup(React.createElement(AcademicProject,{projectId:'p'}));
- assert.match(html,/href="#add-source"[^>]*>Adicionar fonte →<\/a>/);
+ // The trigger opens the source form in a dialog that controls the same form.
+ assert.match(html,/<button[^>]*aria-haspopup="dialog"[^>]*aria-controls="add-source-dialog"[^>]*>[\s\S]*?Adicionar fonte<\/button>/);
+ assert.match(html,/<dialog[^>]*id="add-source-dialog"[\s\S]*<form[^>]*id="add-source"/);
  assert.match(html,/<label[^>]*for="source-type"[^>]*>Tipo de fonte<\/label>/);
  const select=html.match(/<select[^>]*id="source-type"[\s\S]*?<\/select>/)?.[0];
  assert.ok(select);assert.equal((select.match(/<option\b/g)||[]).length,1);
