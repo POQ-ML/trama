@@ -13,6 +13,7 @@ O fluxo principal já opera de ponta a ponta:
 - **Explicações opt-in e transparência**: suporte a LLM via **Gemini** (`DISCOVERY_LLM_ENABLED=true`) ou fallback textual explicitamente rotulado, com possibilidade de abstenção semântica e trechos literais preservados dos dois lados (repositório + artigo).
 - **Avaliação humana**: marcação de sugestões como **Relevante** ou **Não relevante**, preservada entre execuções.
 - **Monitoramento contínuo**: checagem periódica em segundo plano (com ETags e rastreamento de rename por ID numérico), detecção de mudanças de contexto (`stale` / `source_changed`), histórico de avisos e reanálise.
+- **Interface e temas (`/configuracoes`)**: alternância entre tema claro, escuro e sistema, com preferência salva em `localStorage["trama.theme"]` e atalho na barra superior.
 
 ## 3. Arquitetura
 A fila de análises, leases, resultados, avaliações e avisos de monitoramento residem integralmente no **PostgreSQL** (não há Redis, Celery ou outro broker). Os handlers HTTP da API fazem apenas transações curtas de banco; coleta externa, busca e geração rodam no **worker**.
@@ -54,7 +55,7 @@ docker compose logs -f api worker
 > **Observações importantes:**
 > - Por padrão, `DISCOVERY_LLM_ENABLED=false` (usa explicação textual de contingência rotulada). Para ativar o Gemini, configure `DISCOVERY_LLM_ENABLED=true`, `LLM_PROVIDER=gemini` e `GEMINI_API_KEY` no ambiente do worker.
 > - `NEXT_PUBLIC_API_URL` é embutido no build do `web`; alterá-lo exige reconstruir o serviço `web`.
-> - Para portas alternativas, execução sem Docker e detalhes operacionais, consulte [docs/discovery-runtime.md](docs/discovery-runtime.md).
+> - Para portas alternativas, execução sem Docker e detalhes operacionais, consulte o [guia do projeto](docs/README.md).
 
 ## 6. Como rodar testes
 **Frontend:**
@@ -67,7 +68,7 @@ cd apps/web && npx tsc --noEmit
 ```sh
 cd apps/api && pip install -r requirements.txt && pytest -q
 ```
-*(Testes de integração/migrations exigem um PostgreSQL descartável configurado conforme [docs/project-navigation.md](docs/project-navigation.md).)*
+*(Testes de integração/migrations exigem um PostgreSQL descartável configurado conforme o [guia do projeto](docs/README.md).)*
 
 ## 7. Limites atuais e próximos passos
 - **Fontes suportadas**: apenas repositórios públicos do GitHub (metadados + README) cruzados com OpenAlex. Conectores Moodle e UFC ainda não estão implementados.
@@ -76,9 +77,4 @@ cd apps/api && pip install -r requirements.txt && pytest -q
 - **Acesso**: workspace local compartilhado, sem autenticação multiusuário.
 
 ## 8. Documentação
-- [Visão do produto](docs/product/vision.md)
-- [Runtime de descoberta, worker e monitoramento](docs/discovery-runtime.md)
-- [Navegação Dashboard → Projeto → Fonte](docs/project-navigation.md)
-- [Contrato de descoberta](docs/discovery-contract.md)
-- [Validação da descoberta](docs/discovery-validation.md)
-- [Configuração de provedor LLM](docs/llm-provider.md)
+Este repositório mantém apenas um [guia básico do projeto e de execução](docs/README.md). Visão de produto, arquitetura detalhada, decisões, pesquisa e histórico vivem na base de conhecimento externa `trama-knowledge`.

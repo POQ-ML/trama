@@ -15,8 +15,7 @@ from typing import Any
 class NormalisedItem:
     """A normalised record ready to be persisted as an AcademicItem.
 
-    Fields map 1-to-1 to the AcademicItem columns; see docs/ingestion/audit.md
-    for the full field-mapping table per source.
+    Fields map 1-to-1 to the AcademicItem columns.
     """
 
     # Required fields --------------------------------------------------------
