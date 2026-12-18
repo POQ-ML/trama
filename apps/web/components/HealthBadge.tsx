@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { getApiHealth } from "../lib/api";
+import { StatusDot, type DotTone } from "./ui/badge";
+import { cn } from "@/lib/utils";
 
 type BadgeState = "checking" | "healthy" | "degraded" | "unreachable";
 
@@ -13,17 +15,11 @@ function resolveState(status: string): BadgeState {
   return "degraded";
 }
 
-/* dot monocromático: preenchido = ok, vazio = offline, pulsando = checando */
-const dotStyles: Record<BadgeState, string> = {
-  checking: "bg-muted animate-pulse",
-  healthy:  "bg-ink",
-  degraded: "border border-ink bg-surface-muted",
-  unreachable: "border border-ink bg-surface",
-};
+const tones: Record<BadgeState, DotTone> = { checking: "busy", healthy: "ok", degraded: "warn", unreachable: "error" };
 
-export default function HealthBadge(): JSX.Element {
+export default function HealthBadge({ compact = false }: { compact?: boolean }): JSX.Element {
   const [state, setState] = useState<BadgeState>("checking");
-  const [detail, setDetail] = useState<string>("API: checando…");
+  const [detail, setDetail] = useState<string>("API checando…");
 
   useEffect(() => {
     let alive = true;
@@ -33,15 +29,14 @@ export default function HealthBadge(): JSX.Element {
     getApiHealth(controller.signal)
       .then((h) => {
         if (!alive) return;
-        const next = resolveState(h.status);
-        setState(next);
+        setState(resolveState(h.status));
         const db = h.database !== undefined && h.database !== "" ? ` · db ${h.database}` : "";
-        setDetail(`API: ${h.status}${db}`);
+        setDetail(`API ${h.status}${db}`);
       })
       .catch(() => {
         if (!alive) return;
         setState("unreachable");
-        setDetail("API: unreachable");
+        setDetail("API unreachable");
       });
 
     return (): void => { alive = false; clearTimeout(timeout); controller.abort(); };
@@ -51,16 +46,10 @@ export default function HealthBadge(): JSX.Element {
     <div
       role="status"
       title={detail}
-      className="flex items-center gap-2 rounded-md border border-ink bg-surface px-3 py-1.5 font-mono text-xs text-ink"
+      className={cn("flex h-8 items-center gap-2 rounded-full border border-line bg-surface font-mono text-[11px] text-fg-2 shadow-soft tnum", compact ? "w-8 justify-center" : "px-3")}
     >
-      <span
-        aria-hidden="true"
-        className={`h-2 w-2 shrink-0 rounded-full ${dotStyles[state]}`}
-      />
-      <span className="hidden sm:inline">{detail}</span>
-      <span className="sm:hidden">
-        {state === "healthy" ? "ok" : state === "checking" ? "…" : "err"}
-      </span>
+      <StatusDot tone={tones[state]} />
+      <span className={compact ? "sr-only" : "truncate"}>{detail}</span>
     </div>
   );
 }

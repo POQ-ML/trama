@@ -17,7 +17,7 @@ Implementation choices:
   - Bounded retries (default 2) only for transient/timeout/RPM-rate-limit.
     Never retries AUTH, INVALID_REQUEST, QUOTA_EXHAUSTED, EMPTY_RESPONSE.
   - Free-tier note: do not assume limits are constant; backoff is bounded
-    to avoid wasting quota (see docs/llm-provider.md).
+    to avoid wasting quota.
 """
 
 from __future__ import annotations
